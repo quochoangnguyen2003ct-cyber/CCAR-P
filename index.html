@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bảng ôn CCAR-P 270 câu</title>
+<meta name="claude:search" content="Bảng ôn thi trắc nghiệm 270 câu CCAR-P. Bấm số để nhảy tới câu, chọn đáp án, chấm ngay, xem bản dịch và giải thích, lọc lại câu sai. Practice exam quiz grid with question picker, translation and wrong-answer review.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17202e;--mute:#5d6878;--line:#d9dee6;--ok:#127a4a;--bad:#bd2f3f;--flag:#d98a00;--accent:#3b5bdb}
+@media (prefers-color-scheme:dark){:root{--bg:#0d121c;--card:#161d2b;--ink:#e8ecf4;--mute:#9aa5b8;--line:#2a3447;--ok:#23855a;--bad:#c84555;--flag:#f0a828;--accent:#7c93f5}}
+:root[data-theme=dark]{--bg:#0d121c;--card:#161d2b;--ink:#e8ecf4;--mute:#9aa5b8;--line:#2a3447;--ok:#23855a;--bad:#c84555;--flag:#f0a828;--accent:#7c93f5}
+:root[data-theme=light]{--bg:#f6f7f9;--card:#fff;--ink:#17202e;--mute:#5d6878;--line:#d9dee6;--ok:#127a4a;--bad:#bd2f3f;--flag:#d98a00;--accent:#3b5bdb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:20px}
+button,select,textarea,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px}
+button{cursor:pointer;padding:7px 12px}button[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;font-weight:600}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:auto}h1{font-size:22px;margin:0}.sub{color:var(--mute);margin:2px 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center}.bar select,.bar input{padding:7px 10px}.bar input{width:120px}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vi{color:var(--mute);font-weight:400;display:block;font-size:14px;margin-top:4px}
+.qtext{font-size:17px;font-weight:600;margin:12px 0 14px}.novi .vi{display:none}
+.opt{display:block;width:100%;text-align:left;margin-bottom:8px;padding:11px 13px}.opt:disabled{opacity:1}
+.opt.right{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}.opt.wrong{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
+#exp{margin-top:14px}#exp p{white-space:pre-line;margin:0 0 10px}.verdict{font-weight:700}
+label{display:block;margin-top:12px;color:var(--mute);font-size:14px}textarea{display:block;width:100%;min-height:64px;padding:8px;color:var(--ink);resize:vertical}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px}
+.c{position:relative;height:38px;padding:0;font-size:14px;font-variant-numeric:tabular-nums}
+.c.ok{background:var(--ok);border-color:var(--ok);color:#fff}.c.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.c.fixed{border:2px dashed #fff}.c.flag::before{content:"★";position:absolute;top:-6px;right:0;color:var(--flag);font-size:13px;text-shadow:0 0 2px #000}
+.c.sel{outline:3px solid var(--accent);outline-offset:1px}
+@media (max-width:820px){body{padding:14px}.main{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.c{height:42px}}
+</style>
+<div class="wrap">
+<h1>Bảng ôn CCAR-P</h1>
+<p class="sub"><span id="stat">Đang tải…</span> <span id="msg" role="status"></span></p>
+<div class="bar" id="filters">
+<button data-f="all" aria-pressed="true">Tất cả</button><button data-f="none" aria-pressed="false">Chưa làm</button><button data-f="bad" aria-pressed="false">✗ Sai</button><button data-f="todo" aria-pressed="false">✗ Sai, chưa làm lại đúng</button><button data-f="flag" aria-pressed="false">★ Xem lại</button>
+<input id="jump" type="number" min="1" max="288" placeholder="Đến câu…" aria-label="Đến câu số">
+</div>
+<div class="main">
+<section class="card" id="quiz" aria-label="Câu đang chọn">
+<div class="row" style="justify-content:space-between"><b id="head"></b><div class="row"><button id="vi" aria-pressed="false">Tiếng Việt</button><button id="flag" aria-pressed="false">★ Xem lại</button></div></div>
+<p class="qtext" id="text"></p>
+<div id="opts"></div>
+<div class="row"><button id="check" class="primary">Chấm đáp án</button><button id="again">Làm lại</button><button id="prev">← Trước</button><button id="next">Sau →</button><button id="ask">Nhờ Claude dịch và giải thích</button></div>
+<div id="exp" role="status"></div>
+<label id="noteWrap">Ghi chú của bạn (tự lưu)<textarea id="note" maxlength="1000"></textarea></label>
+</section>
+<nav class="side grid" id="grid" aria-label="Bảng chọn câu"></nav>
+</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let bank=[],by={},cur=1,filter="all",picks=new Set(),checked=false,showVi=false,col=null,ready=false,local=false,sample=null,asking=null;
+const data={},cells={},busy={},dirty={},timers={};
+const P=n=>data[n]||{};
+// Bản dịch: có sẵn trong bank.json, hoặc do Claude soạn và lưu trong p/<số câu>.ai
+const T=n=>by[n].why?by[n]:P(n).ai||null;
+function el(t,x,c){const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e}
+function shown(n){const p=P(n);return filter==="all"||(filter==="none"&&!p.s)||(filter==="bad"&&p.s==="bad")||(filter==="todo"&&p.s==="bad"&&p.r!=="ok")||(filter==="flag"&&!!p.f)}
+function paint(){
+  let ok=0,bad=0;
+  for(const b of bank){const p=P(b.n),c=cells[b.n];if(p.s==="ok")ok++;if(p.s==="bad")bad++;
+    c.className="c"+(p.s?" "+p.s:"")+(p.s==="bad"&&p.r==="ok"?" fixed":"")+(p.f?" flag":"")+(b.n===cur?" sel":"");
+    c.hidden=!shown(b.n);
+    c.setAttribute("aria-label","Câu "+b.n+(p.s==="ok"?", đúng":p.s==="bad"?(p.r==="ok"?", sai, đã làm lại đúng":", sai"):", chưa làm")+(p.f?", cần xem lại":""))}
+  $("stat").textContent=ready?`Đã làm ${ok+bad}/${bank.length} · đúng ${ok} · sai ${bad}`:"Đang tải tiến độ…";
+  quiz();
+}
+function quiz(){
+  const b=by[cur],p=P(cur),t=T(cur),need=b.a.length;
+  $("quiz").classList.toggle("novi",!showVi);$("vi").setAttribute("aria-pressed",String(showVi));$("vi").disabled=!t;
+  $("flag").setAttribute("aria-pressed",String(!!p.f));$("flag").disabled=!ready;
+  $("head").textContent=`Câu ${cur} · Chọn ${need}`+(p.s?` · Lần đầu: ${p.s==="ok"?"đúng":"sai"}`:"")+(p.r?` · Làm lại: ${p.r==="ok"?"đúng":"sai"}`:"");
+  $("text").replaceChildren(b.q);if(t)$("text").append(el("span",t.vi,"vi"));
+  $("opts").replaceChildren(...b.o.map((o,i)=>{const L="ABCDE"[i],e=el("button",L+". "+o,"opt");
+    if(t&&t.ov[i])e.append(el("span",t.ov[i],"vi"));
+    e.setAttribute("aria-pressed",String(picks.has(L)));e.disabled=checked;
+    if(checked){if(b.a.includes(L)){e.classList.add("right");e.prepend("✓ ")}else if(picks.has(L)){e.classList.add("wrong");e.prepend("✗ ")}}
+    e.onclick=()=>{if(need===1)picks=new Set([L]);else picks.has(L)?picks.delete(L):picks.size<need&&picks.add(L);quiz();$("opts").children[i].focus()};
+    return e}));
+  $("check").disabled=checked||picks.size!==need||!ready;$("again").disabled=!checked;
+  $("ask").hidden=!!t||!sample||!ready;$("ask").disabled=asking!==null;$("ask").textContent=asking===cur?"Claude đang soạn…":"Nhờ Claude dịch và giải thích";
+  $("noteWrap").hidden=!checked;if(document.activeElement!==$("note"))$("note").value=p.note||"";
+  const x=[];
+  if(checked){const good=[...picks].every(k=>b.a.includes(k));
+    x.push(el("p",good?"Đúng rồi.":"Chưa đúng. Đáp án: "+b.a.split("").join(", "),"verdict"));
+    if(t){x.push(el("p",t.why),el("p","Mẹo: "+t.tip));if(!b.why)x.push(el("p","Phần này do Claude soạn khi bạn bấm nút, có thể sai sót.","vi"))}
+    else x.push(el("p",sample?"Câu này chưa có giải thích. Bấm “Nhờ Claude dịch và giải thích”.":"Câu này chưa có giải thích."))}
+  $("exp").replaceChildren(...x);
+}
+function select(n){if(!by[n])return;$("note").blur();if(n!==cur){picks=new Set();checked=false}cur=n;try{history.replaceState(null,"","#q-"+n)}catch(e){}paint()}
+function step(d){const i=bank.findIndex(b=>b.n===cur);for(let k=1;k<=bank.length;k++){const b=bank[(i+d*k+bank.length*2)%bank.length];if(shown(b.n)){select(b.n);$("quiz").scrollIntoView({block:"start"});return}}}
+async function flush(n){if(busy[n])return;busy[n]=true;
+  try{while(dirty[n]){dirty[n]=false;await col.doc(String(n)).set(JSON.parse(JSON.stringify(data[n])))}$("msg").textContent="· Đã lưu"}
+  catch(e){dirty[n]=true;$("msg").textContent=`· Chưa lưu được câu ${n}, sẽ thử lại khi bạn thao tác tiếp`}
+  busy[n]=false}
+function change(n,patch,delay){if(!ready)return;data[n]={...P(n),...patch};
+  if(local){try{localStorage.setItem("ccarp2",JSON.stringify(data))}catch(e){}}
+  else{dirty[n]=true;clearTimeout(timers[n]);timers[n]=setTimeout(()=>{for(const k in dirty)if(dirty[k])flush(k)},delay||0)}paint()}
+$("check").onclick=()=>{const r=[...picks].every(k=>by[cur].a.includes(k))?"ok":"bad";checked=true;change(cur,P(cur).s?{r}:{s:r})};
+$("again").onclick=()=>{picks=new Set();checked=false;paint()};
+$("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+$("vi").onclick=()=>{showVi=!showVi;try{localStorage.setItem("ccarp-vi",showVi?"1":"")}catch(e){}quiz()};
+$("flag").onclick=()=>change(cur,{f:!P(cur).f});
+$("note").oninput=e=>change(cur,{note:e.target.value},700);
+$("jump").onchange=e=>{const n=+e.target.value;if(by[n])select(n);else $("msg").textContent=`· File không có câu ${n}`};
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  if(!shown(cur)){const f=bank.find(x=>shown(x.n));if(f)return select(f.n);$("msg").textContent="· Không có câu nào trong bộ lọc này"}paint()});
+$("ask").onclick=async()=>{const n=cur,b=by[n];asking=n;quiz();
+  try{const v=await sample.json(`Bạn giúp một người Việt ôn thi chứng chỉ Claude Certified Architect Professional. Dưới đây là một câu trắc nghiệm.
+
+Câu hỏi: ${b.q}
+${b.o.map((o,i)=>"ABCDE"[i]+". "+o).join("\n")}
+Đáp án theo bộ đề: ${b.a}
+
+Chỉ trả về JSON: {"vi": bản dịch đầy đủ câu hỏi sang tiếng Việt, "ov": mảng ${b.o.length} chuỗi dịch đầy đủ từng đáp án theo thứ tự và không kèm chữ cái, "why": giải thích, "tip": mẹo nhớ một câu}.
+"why" viết tiếng Việt dễ hiểu, khá chi tiết: mở đầu bằng "Ý chính: " nêu đề thật sự hỏi gì trong 1-2 câu, xuống dòng trống, rồi mỗi đáp án một dòng bắt đầu bằng "✓ X: " hoặc "✗ X: " kèm lý do cụ thể. Nếu bạn thấy đáp án của bộ đề đáng ngờ, thêm dòng cuối "Lưu ý: " nói rõ vì sao. Giữ nguyên thuật ngữ kỹ thuật tiếng Anh.`);
+    if(!v||typeof v.vi!=="string"||typeof v.why!=="string"||!Array.isArray(v.ov)||v.ov.length!==b.o.length)throw{code:"bad"};
+    showVi=true;change(n,{ai:{vi:v.vi,ov:v.ov.map(String),why:v.why,tip:String(v.tip||"")}})}
+  catch(e){if(e&&e.code==="not_granted")sample=null;$("msg").textContent=e&&e.code==="rate_limited"?"· Đang hết lượt, thử lại sau ít phút":"· Claude chưa soạn được câu này, thử lại sau"}
+  asking=null;quiz()};
+function useLocal(){local=true;ready=true;try{Object.assign(data,JSON.parse(localStorage.getItem("ccarp2")||"{}"))}catch(e){}$("msg").textContent="· Chỉ lưu tạm trên trình duyệt này";paint()}
+(async()=>{
+  try{showVi=!!localStorage.getItem("ccarp-vi")}catch(e){}
+  try{bank=await(await fetch("bank.json")).json()}catch(e){$("stat").textContent="Không tải được bộ câu hỏi. Tải lại trang.";return}
+  for(const b of bank){by[b.n]=b;const c=el("button",b.n,"c");c.onclick=()=>{select(b.n);if(innerWidth<=820)$("quiz").scrollIntoView()};$("grid").append(c);cells[b.n]=c}
+  const h=()=>{const m=location.hash.match(/^#q-(\d+)$/);if(m)select(+m[1])};addEventListener("hashchange",h);paint();h();
+  if(!window.claude?.use)return useLocal();
+  window.claude.use("sample").then(s=>{sample=s;quiz()});
+  const db=await window.claude.use("db");if(!db)return useLocal();
+  col=db.collection("p");
+  const slow=setTimeout(()=>{if(!ready)$("msg").textContent="· Chưa tải được tiến độ, thử tải lại trang"},10000);
+  col.limit(1000).onSnapshot(s=>{if(!ready&&s.metadata?.fromCache)return;
+    s.docs.forEach(d=>{if(!dirty[d.id]&&!busy[d.id])data[d.id]={...d.data()}});
+    if(!ready){ready=true;clearTimeout(slow)}paint()},()=>{clearTimeout(slow);$("msg").textContent="· Không đọc được tiến độ, thử tải lại trang"});
+})();
+</script>
+</body>
+</html>
