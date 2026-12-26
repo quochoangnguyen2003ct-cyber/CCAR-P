@@ -2,8 +2,6 @@
 
 Bảng ôn cá nhân cho kỳ thi Claude Certified Architect – Professional: 270 câu, có bảng chọn câu, chấm ngay và lọc lại câu sai.
 
-> Giữ repo này ở chế độ **Private**. Câu hỏi lấy từ bộ luyện thi của Aevora, chỉ dùng để tự ôn.
-
 ## Mở trên máy
 
 Trang cần chạy qua một máy chủ nhỏ, bấm đúp vào `index.html` sẽ không tải được câu hỏi.
