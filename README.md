@@ -17,9 +17,8 @@ Sau đó mở http://localhost:8000
 ## File
 
 - `index.html`: trang ôn
-- `bank.json`: câu hỏi, đáp án; 26 câu có sẵn bản dịch và giải thích
+- `bank.json`: câu hỏi, đáp án, bản dịch tiếng Việt và giải thích cho cả 270 câu (do AI soạn, có thể sai sót)
 
 ## Lưu ý
 
 - Tiến độ chỉ lưu trong trình duyệt đang dùng. Xóa dữ liệu duyệt web hoặc cài lại máy là mất.
-- Nút "Nhờ Claude dịch và giải thích" chỉ có trong bản mở trên Claude.
