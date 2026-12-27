@@ -26,6 +26,7 @@ button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(-
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.vi{color:var(--mute);font-weight:400;display:block;font-size:14px;margin-top:4px}
 .qtext{font-size:17px;font-weight:600;margin:12px 0 14px}.novi .vi{display:none}
+.tv{display:block;font-size:13px;font-weight:400;line-height:1.7;margin-top:6px;color:var(--accent)}.notv .tv{display:none}
 .opt{display:block;width:100%;text-align:left;margin-bottom:8px;padding:11px 13px}.opt:disabled{opacity:1}
 .opt.right{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok) inset}.opt.wrong{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad) inset}
 #exp{margin-top:14px}#exp p{white-space:pre-line;margin:0 0 10px}.verdict{font-weight:700}
@@ -47,7 +48,7 @@ label{display:block;margin-top:12px;color:var(--mute);font-size:14px}textarea{di
 </div>
 <div class="main">
 <section class="card" id="quiz" aria-label="Câu đang chọn">
-<div class="row" style="justify-content:space-between"><b id="head"></b><div class="row"><button id="vi" aria-pressed="false">Tiếng Việt</button><button id="flag" aria-pressed="false">★ Xem lại</button></div></div>
+<div class="row" style="justify-content:space-between"><b id="head"></b><div class="row"><button id="tv" aria-pressed="true">Từ vựng</button><button id="vi" aria-pressed="false">Tiếng Việt</button><button id="flag" aria-pressed="false">★ Xem lại</button></div></div>
 <p class="qtext" id="text"></p>
 <div id="opts"></div>
 <div class="row"><button id="check" class="primary">Chấm đáp án</button><button id="again">Làm lại</button><button id="prev">← Trước</button><button id="next">Sau →</button><button id="ask">Nhờ Claude dịch và giải thích</button></div>
@@ -59,7 +60,7 @@ label{display:block;margin-top:12px;color:var(--mute);font-size:14px}textarea{di
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let bank=[],by={},cur=1,filter="all",picks=new Set(),checked=false,showVi=false,col=null,ready=false,local=false,sample=null,asking=null;
+let bank=[],by={},cur=1,filter="all",picks=new Set(),checked=false,showVi=false,showTv=true,col=null,ready=false,local=false,sample=null,asking=null;
 const data={},cells={},busy={},dirty={},timers={};
 const P=n=>data[n]||{};
 // Bản dịch: có sẵn trong bank.json, hoặc do Claude soạn và lưu trong p/<số câu>.ai
@@ -77,11 +78,12 @@ function paint(){
 }
 function quiz(){
   const b=by[cur],p=P(cur),t=T(cur),need=b.a.length;
-  $("quiz").classList.toggle("novi",!showVi);$("vi").setAttribute("aria-pressed",String(showVi));$("vi").disabled=!t;
+  $("quiz").classList.toggle("novi",!showVi);$("quiz").classList.toggle("notv",!showTv);$("tv").setAttribute("aria-pressed",String(showTv));$("vi").setAttribute("aria-pressed",String(showVi));$("vi").disabled=!t;
   $("flag").setAttribute("aria-pressed",String(!!p.f));$("flag").disabled=!ready;
   $("head").textContent=`Câu ${cur} · Chọn ${need}`+(p.s?` · Lần đầu: ${p.s==="ok"?"đúng":"sai"}`:"")+(p.r?` · Làm lại: ${p.r==="ok"?"đúng":"sai"}`:"");
-  $("text").replaceChildren(b.q);if(t)$("text").append(el("span",t.vi,"vi"));
+  $("text").replaceChildren(b.q);if(b.tv)$("text").append(el("span","Từ vựng: "+b.tv,"tv"));if(t)$("text").append(el("span",t.vi,"vi"));
   $("opts").replaceChildren(...b.o.map((o,i)=>{const L="ABCDE"[i],e=el("button",L+". "+o,"opt");
+    if(b.tvo&&b.tvo[i])e.append(el("span",b.tvo[i],"tv"));
     if(t&&t.ov[i])e.append(el("span",t.ov[i],"vi"));
     e.setAttribute("aria-pressed",String(picks.has(L)));e.disabled=checked;
     if(checked){if(b.a.includes(L)){e.classList.add("right");e.prepend("✓ ")}else if(picks.has(L)){e.classList.add("wrong");e.prepend("✗ ")}}
@@ -110,6 +112,7 @@ $("check").onclick=()=>{const r=[...picks].every(k=>by[cur].a.includes(k))?"ok":
 $("again").onclick=()=>{picks=new Set();checked=false;paint()};
 $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
 $("vi").onclick=()=>{showVi=!showVi;try{localStorage.setItem("ccarp-vi",showVi?"1":"")}catch(e){}quiz()};
+$("tv").onclick=()=>{showTv=!showTv;try{localStorage.setItem("ccarp-tv",showTv?"1":"0")}catch(e){}quiz()};
 $("flag").onclick=()=>change(cur,{f:!P(cur).f});
 $("note").oninput=e=>change(cur,{note:e.target.value},700);
 $("jump").onchange=e=>{const n=+e.target.value;if(by[n])select(n);else $("msg").textContent=`· File không có câu ${n}`};
@@ -130,7 +133,7 @@ Chỉ trả về JSON: {"vi": bản dịch đầy đủ câu hỏi sang tiếng 
   asking=null;quiz()};
 function useLocal(){local=true;ready=true;try{Object.assign(data,JSON.parse(localStorage.getItem("ccarp2")||"{}"))}catch(e){}$("msg").textContent="· Chỉ lưu tạm trên trình duyệt này";paint()}
 (async()=>{
-  try{showVi=!!localStorage.getItem("ccarp-vi")}catch(e){}
+  try{showVi=!!localStorage.getItem("ccarp-vi");showTv=localStorage.getItem("ccarp-tv")!=="0"}catch(e){}
   try{bank=await(await fetch("bank.json")).json()}catch(e){$("stat").textContent="Không tải được bộ câu hỏi. Tải lại trang.";return}
   for(const b of bank){by[b.n]=b;const c=el("button",b.n,"c");c.onclick=()=>{select(b.n);if(innerWidth<=820)$("quiz").scrollIntoView()};$("grid").append(c);cells[b.n]=c}
   const h=()=>{const m=location.hash.match(/^#q-(\d+)$/);if(m)select(+m[1])};addEventListener("hashchange",h);paint();h();
